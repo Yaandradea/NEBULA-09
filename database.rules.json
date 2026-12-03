@@ -85,7 +85,7 @@
       "$sala": {
         ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'espera'",
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('salas').child($sala).child('anfitrion').val() || root.child('salas').child($sala).child('estado').val() === 'terminada')",
+          ".read": "auth != null && auth.uid === $uid",
           ".validate": "(newData.val() === 'agente' || newData.val() === 'traidor') && root.child('salas').child($sala).child('jugadores').child($uid).exists()"
         }
       }
