@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NÉBULA-09 · ¿Quién es el traicionero?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/partida.css">
+  <link rel="stylesheet" href="css/final.css">
+</head>
+<body>
+
+  <!-- PANTALLA 1: BIENVENIDA -->
+  <section id="pantalla-bienvenida" class="pantalla activa">
+    <div class="panel">
+      <h1 class="titulo-juego">NÉBULA-09</h1>
+      <p class="subtitulo">¿Quién es el traicionero?</p>
+      <p class="texto-suave">
+        Una estación espacial. Cuatro tripulantes. Uno de ellos no es quien dice ser.
+      </p>
+      <button id="boton-comenzar" class="boton">COMENZAR</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: REGISTRO -->
+  <section id="pantalla-registro" class="pantalla">
+    <div class="panel">
+      <h2>IDENTIFICACIÓN DEL TRIPULANTE</h2>
+
+      <label class="etiqueta" for="campo-nombre">Tu nombre (2 a 16 caracteres)</label>
+      <input id="campo-nombre" class="campo" type="text" maxlength="16" autocomplete="off">
+
+      <button id="boton-crear" class="boton">CREAR SALA</button>
+
+      <p class="separador">— o entra a una sala existente —</p>
+
+      <label class="etiqueta" for="campo-codigo">Código de sala</label>
+      <input id="campo-codigo" class="campo" type="text" maxlength="5" autocomplete="off">
+
+      <button id="boton-unirse" class="boton boton-secundario">UNIRME A LA SALA</button>
+
+      <p id="info-registro" class="mensaje-info"></p>
+      <p id="error-registro" class="mensaje-error"></p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: SALA DE ESPERA -->
+  <section id="pantalla-espera" class="pantalla">
+    <div class="panel">
+      <h2>SALA DE ESPERA</h2>
+      <p class="texto-suave">Comparte este código con tus compañeros:</p>
+      <div id="codigo-sala" class="codigo-sala">-----</div>
+      <button id="boton-copiar-codigo" class="boton boton-secundario">COPIAR CÓDIGO</button>
+
+      <p id="contador" class="contador">Jugadores: 0 / 4</p>
+      <ul id="lista-jugadores" class="lista-jugadores"></ul>
+
+      <button id="boton-iniciar" class="boton" disabled>INICIAR PARTIDA</button>
+      <button id="boton-simular" class="boton boton-secundario">+ SIMULAR JUGADOR (SOLO PRUEBA)</button>
+      <button id="boton-abandonar" class="boton boton-peligro">ABANDONAR SALA</button>
+
+      <p id="mensaje-espera" class="mensaje-info"></p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: ROL SECRETO -->
+  <section id="pantalla-rol" class="pantalla">
+    <div class="panel">
+      <h2>TU ROL SECRETO</h2>
+
+      <div id="tarjeta-rol" class="tarjeta-rol">
+        <p id="nombre-rol" class="rol-nombre">???</p>
+        <p id="descripcion-rol" class="rol-descripcion"></p>
+      </div>
+
+      <button id="boton-revelar" class="boton">REVELAR MI ROL</button>
+      <button id="boton-continuar" class="boton boton-secundario">CONTINUAR AL MAPA</button>
+      <button id="boton-volver-sala" class="boton boton-peligro">VOLVER A LA SALA (SOLO PRUEBA)</button>
+
+      <p id="mensaje-rol" class="mensaje-info"></p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5: MAPA -->
+  <section id="pantalla-mapa" class="pantalla">
+    <div class="panel panel-ancho">
+      <h2>ESTACIÓN NÉBULA-09</h2>
+
+      <p id="info-tiempo" class="info-mapa">Tiempo restante: 5:00</p>
+      <p id="info-progreso" class="info-mapa">Misiones completadas: 0 / 5</p>
+      <div class="barra-progreso">
+        <div id="barra-relleno" class="barra-relleno"></div>
+      </div>
+
+      <p id="info-ubicacion" class="info-mapa">Ubicación: ---</p>
+      <canvas id="lienzo-mapa" class="lienzo-mapa" width="800" height="520"></canvas>
+      <p id="info-mision" class="info-mapa"></p>
+
+      <div class="controles-tactiles">
+        <button class="tecla-tactil tecla-arriba" data-dx="0" data-dy="-1">▲</button>
+        <button class="tecla-tactil tecla-izquierda" data-dx="-1" data-dy="0">◀</button>
+        <button class="tecla-tactil tecla-derecha" data-dx="1" data-dy="0">▶</button>
+        <button class="tecla-tactil tecla-abajo" data-dx="0" data-dy="1">▼</button>
+      </div>
+
+      <button id="boton-interactuar" class="boton" disabled>INTERACTUAR</button>
+      <button id="boton-reunion" class="boton boton-secundario">CONVOCAR REUNIÓN (1 DISPONIBLE)</button>
+      <button id="boton-salir-mapa" class="boton boton-peligro">VOLVER A LA SALA (SOLO PRUEBA)</button>
+
+      <p id="mensaje-mapa" class="mensaje-info"></p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 6: RESULTADO FINAL -->
+  <section id="pantalla-final" class="pantalla">
+    <div class="panel">
+      <h2 id="final-titulo" class="final-titulo">FIN DE LA PARTIDA</h2>
+      <p id="final-motivo" class="final-motivo"></p>
+      <p id="final-personal" class="final-personal"></p>
+      <p id="final-misiones" class="texto-suave"></p>
+
+      <ul id="final-lista" class="lista-final"></ul>
+
+      <button id="boton-nueva-partida" class="boton">NUEVA PARTIDA</button>
+      <button id="boton-abandonar-final" class="boton boton-peligro">ABANDONAR SALA</button>
+    </div>
+  </section>
+
+  <!-- VENTANA DE MISIÓN (se muestra encima del mapa) -->
+  <div id="ventana-mision" class="ventana-mision">
+    <div class="panel">
+      <h2 id="mision-titulo">MISIÓN</h2>
+      <p id="mision-instrucciones" class="texto-suave"></p>
+      <div id="mision-pregunta" class="mision-pregunta"></div>
+
+      <input id="campo-respuesta" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="Escribe tu respuesta">
+
+      <button id="boton-enviar-respuesta" class="boton">ENVIAR RESPUESTA</button>
+      <button id="boton-cerrar-mision" class="boton boton-secundario">CERRAR</button>
+
+      <p id="mision-feedback" class="feedback-mision"></p>
+    </div>
+  </div>
+
+  <!-- VENTANA DE REUNIÓN (se muestra encima del mapa) -->
+  <div id="ventana-reunion" class="ventana-reunion">
+    <div class="panel">
+      <h2>REUNIÓN DE EMERGENCIA</h2>
+      <p id="reunion-subtitulo" class="texto-suave"></p>
+      <p id="reunion-tiempo" class="reunion-tiempo">Tiempo restante: 30 s</p>
+
+      <div id="zona-votacion">
+        <ul id="lista-votacion" class="lista-votacion"></ul>
+        <button id="boton-saltar-voto" class="boton boton-secundario">SALTAR VOTO</button>
+        <p id="reunion-contador" class="info-mapa">Votos emitidos: 0 / 0</p>
+        <p id="reunion-mensaje" class="mensaje-info"></p>
+      </div>
+
+      <div id="reunion-resultado" style="display: none;"></div>
+      <button id="boton-cerrar-reunion" class="boton" style="display: none;">VOLVER AL MAPA</button>
+    </div>
+  </div>
+
+  <script src="js/juego.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/misiones.js"></script>
+  <script src="js/reuniones.js"></script>
+  <script src="js/final.js"></script>
+  <script src="js/principal.js"></script>
+  <script type="module" src="js/salas.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+/* ===== VARIABLES DE COLOR ===== */
+:root {
+  --fondo: #05060f;
+  --panel: rgba(12, 16, 40, 0.82);
+  --cian: #00e5ff;
+  --rosa: #ff2e97;
+  --dorado: #ffc83d;
+  --violeta: #9d4dff;
+  --texto: #e6f1ff;
+  --texto-suave: #8fa3c7;
+}
+
+/* ===== BASE ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Rajdhani", Arial, sans-serif;
+  font-size: 18px;
+  color: var(--texto);
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, transparent),
+    radial-gradient(1px 1px at 90px 120px, var(--cian), transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px, #ffffff, transparent),
+    radial-gradient(1px 1px at 230px 180px, var(--rosa), transparent),
+    radial-gradient(ellipse at 50% 0%, rgba(157, 77, 255, 0.25), transparent 60%);
+  background-size: 260px 220px, 260px 220px, 260px 220px, 260px 220px, 100% 100%;
+}
+
+h1, h2, h3, .boton {
+  font-family: "Orbitron", Arial, sans-serif;
+}
+
+/* ===== PANTALLAS ===== */
+.pantalla {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.pantalla.activa {
+  display: flex;
+  animation: aparecer 0.5s ease;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== PANEL TECNOLÓGICO ===== */
+.panel {
+  width: 100%;
+  max-width: 460px;
+  padding: 32px 28px;
+  background: var(--panel);
+  border: 1px solid var(--cian);
+  border-radius: 14px;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.25), inset 0 0 30px rgba(157, 77, 255, 0.12);
+  text-align: center;
+}
+
+.titulo-juego {
+  margin: 0 0 6px;
+  font-size: 2.6rem;
+  letter-spacing: 4px;
+  color: var(--cian);
+  text-shadow: 0 0 12px var(--cian), 0 0 30px var(--violeta);
+  animation: brillo 3s ease-in-out infinite;
+}
+
+@keyframes brillo {
+  0%, 100% { text-shadow: 0 0 12px var(--cian), 0 0 30px var(--violeta); }
+  50%      { text-shadow: 0 0 18px var(--cian), 0 0 44px var(--rosa); }
+}
+
+.subtitulo {
+  margin: 0 0 24px;
+  color: var(--dorado);
+  letter-spacing: 2px;
+}
+
+.panel h2 {
+  margin: 0 0 18px;
+  font-size: 1.3rem;
+  color: var(--cian);
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+  margin: 0 0 18px;
+}
+
+/* ===== BOTONES ===== */
+.boton {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #05060f;
+  background: linear-gradient(90deg, var(--cian), var(--violeta));
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.boton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px var(--cian);
+}
+
+.boton-secundario {
+  color: var(--cian);
+  background: transparent;
+  border: 1px solid var(--cian);
+}
+
+.boton-peligro {
+  color: var(--rosa);
+  background: transparent;
+  border: 1px solid var(--rosa);
+}
+
+.boton-peligro:hover:not(:disabled) {
+  box-shadow: 0 0 18px var(--rosa);
+}
+
+.boton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===== CAMPOS DE TEXTO ===== */
+.etiqueta {
+  display: block;
+  margin: 14px 0 6px;
+  text-align: left;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.campo {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: "Rajdhani", Arial, sans-serif;
+  font-size: 1.1rem;
+  color: var(--texto);
+  background: rgba(5, 6, 15, 0.8);
+  border: 1px solid var(--violeta);
+  border-radius: 8px;
+  outline: none;
+}
+
+.campo:focus {
+  border-color: var(--cian);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+.mensaje-error {
+  min-height: 24px;
+  margin: 10px 0 0;
+  color: var(--rosa);
+  font-size: 0.95rem;
+}
+
+.mensaje-info {
+  min-height: 24px;
+  margin: 10px 0 0;
+  color: var(--dorado);
+  font-size: 0.95rem;
+}
+
+.separador {
+  margin: 18px 0 4px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ===== SALA DE ESPERA ===== */
+.codigo-sala {
+  margin: 0 0 18px;
+  padding: 10px;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 8px;
+  color: var(--dorado);
+  border: 1px dashed var(--dorado);
+  border-radius: 8px;
+}
+
+.contador {
+  margin: 0 0 12px;
+  color: var(--texto-suave);
+}
+
+.lista-jugadores {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.jugador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  background: rgba(157, 77, 255, 0.12);
+  border: 1px solid rgba(157, 77, 255, 0.5);
+  border-radius: 8px;
+}
+
+.jugador.vacio {
+  color: var(--texto-suave);
+  background: transparent;
+  border: 1px dashed var(--texto-suave);
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  text-align: center;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 0.9rem;
+  color: #05060f;
+  border-radius: 50%;
+  background: var(--cian);
+}
+
+.jugador:nth-child(2) .avatar { background: var(--rosa); }
+.jugador:nth-child(3) .avatar { background: var(--dorado); }
+.jugador:nth-child(4) .avatar { background: var(--violeta); }
+
+.nombre-jugador {
+  flex: 1;
+}
+
+.insignia {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: #05060f;
+  background: var(--dorado);
+  border-radius: 20px;
+}
+
+/* ===== CELULARES ===== */
+@media (max-width: 480px) {
+  .panel { padding: 24px 18px; }
+  .titulo-juego { font-size: 1.9rem; letter-spacing: 2px; }
+  .codigo-sala { font-size: 1.4rem; letter-spacing: 5px; }
+}

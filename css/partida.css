@@ -1,0 +1,278 @@
+/* ===== TARJETA DE ROL ===== */
+.tarjeta-rol {
+  margin: 18px 0 8px;
+  padding: 28px 16px;
+  border: 2px dashed var(--violeta);
+  border-radius: 12px;
+  background: rgba(157, 77, 255, 0.1);
+  transition: all 0.4s ease;
+}
+
+.tarjeta-rol.agente {
+  border: 2px solid var(--cian);
+  background: rgba(0, 229, 255, 0.08);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.35);
+}
+
+.tarjeta-rol.traidor {
+  border: 2px solid var(--rosa);
+  background: rgba(255, 46, 151, 0.1);
+  box-shadow: 0 0 22px rgba(255, 46, 151, 0.4);
+}
+
+.rol-nombre {
+  margin: 0 0 10px;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 2rem;
+  letter-spacing: 3px;
+  color: var(--texto-suave);
+}
+
+.tarjeta-rol.agente .rol-nombre {
+  color: var(--cian);
+  text-shadow: 0 0 12px var(--cian);
+}
+
+.tarjeta-rol.traidor .rol-nombre {
+  color: var(--rosa);
+  text-shadow: 0 0 12px var(--rosa);
+}
+
+.rol-descripcion {
+  margin: 0;
+  color: var(--texto);
+}
+
+/* ===== MAPA ===== */
+.panel.panel-ancho {
+  max-width: 860px;
+}
+
+.lienzo-mapa {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0;
+  background: #070a1c;
+  border: 1px solid var(--violeta);
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(157, 77, 255, 0.3);
+}
+
+.info-mapa {
+  margin: 4px 0;
+  min-height: 26px;
+  color: var(--dorado);
+}
+
+/* ===== BARRA DE PROGRESO DE MISIONES ===== */
+.barra-progreso {
+  width: 100%;
+  height: 10px;
+  margin: 4px 0 10px;
+  overflow: hidden;
+  background: rgba(143, 163, 199, 0.2);
+  border-radius: 6px;
+}
+
+.barra-relleno {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cian), var(--dorado));
+  transition: width 0.5s ease;
+}
+
+/* ===== CONTROLES TÁCTILES (CELULAR) ===== */
+.controles-tactiles {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0 4px;
+  touch-action: none;
+}
+
+.tecla-tactil {
+  font-size: 1.2rem;
+  color: var(--cian);
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid var(--cian);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.tecla-tactil:active {
+  background: rgba(0, 229, 255, 0.35);
+}
+
+.tecla-arriba    { grid-column: 2; grid-row: 1; }
+.tecla-izquierda { grid-column: 1; grid-row: 2; }
+.tecla-derecha   { grid-column: 3; grid-row: 2; }
+.tecla-abajo     { grid-column: 2; grid-row: 3; }
+
+/* ===== VENTANA DE MISIÓN ===== */
+.ventana-mision {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 6, 15, 0.85);
+}
+
+.ventana-mision.abierta {
+  display: flex;
+  animation: aparecer 0.3s ease;
+}
+
+.ventana-mision .panel {
+  border-color: var(--dorado);
+  box-shadow: 0 0 22px rgba(255, 200, 61, 0.3), inset 0 0 30px rgba(157, 77, 255, 0.12);
+}
+
+.ventana-mision h2 {
+  color: var(--dorado);
+}
+
+.mision-pregunta {
+  margin: 14px 0;
+  padding: 14px;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--cian);
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px dashed var(--cian);
+  border-radius: 8px;
+}
+
+.feedback-mision {
+  min-height: 26px;
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+
+.feedback-mision.ok {
+  color: #4dff9a;
+}
+
+.feedback-mision.error {
+  color: var(--rosa);
+}
+
+/* ===== VENTANA DE REUNIÓN ===== */
+.ventana-reunion {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 6, 15, 0.9);
+}
+
+.ventana-reunion.abierta {
+  display: flex;
+  animation: aparecer 0.3s ease;
+}
+
+.ventana-reunion .panel {
+  max-height: 92vh;
+  overflow-y: auto;
+  border-color: var(--rosa);
+  box-shadow: 0 0 22px rgba(255, 46, 151, 0.35), inset 0 0 30px rgba(157, 77, 255, 0.12);
+}
+
+.ventana-reunion h2 {
+  margin-bottom: 6px;
+  color: var(--rosa);
+}
+
+.reunion-tiempo {
+  margin: 8px 0 4px;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 1rem;
+  color: var(--dorado);
+}
+
+.lista-votacion {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.fila-votacion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  background: rgba(157, 77, 255, 0.12);
+  border: 1px solid rgba(157, 77, 255, 0.5);
+  border-radius: 8px;
+}
+
+.nombre-votacion {
+  flex: 1;
+}
+
+.aviso-propio {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.boton.boton-votar {
+  width: auto;
+  margin-top: 0;
+  padding: 8px 16px;
+}
+
+.resultado-titulo {
+  margin: 14px 0 10px;
+  font-family: "Orbitron", Arial, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--dorado);
+}
+
+.resultado-titulo.acierto {
+  color: #4dff9a;
+}
+
+.resultado-titulo.fallo {
+  color: var(--rosa);
+}
+
+.resultado-seccion {
+  margin: 14px 0 6px;
+  text-align: left;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  color: var(--cian);
+}
+
+.lista-resultado {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--texto);
+}
+
+.lista-resultado li {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(143, 163, 199, 0.15);
+}

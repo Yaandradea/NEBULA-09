@@ -1,0 +1,106 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "prueba": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "salas": {
+      "$sala": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.child('anfitrion').val() === auth.uid && !newData.exists()",
+
+        "anfitrion": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && $sala.matches(/^[A-Z0-9]{5}$/)",
+          ".validate": "newData.isString()"
+        },
+
+        "estado": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && ((!data.exists() && newData.val() === 'espera') || (data.val() === 'espera' && newData.val() === 'jugando' && root.child('salas').child($sala).child('cupos').hasChildren(['1', '2', '3', '4']) && root.child('roles').child($sala).hasChild(root.child('salas').child($sala).child('cupos').child('1').val()) && root.child('roles').child($sala).hasChild(root.child('salas').child($sala).child('cupos').child('2').val()) && root.child('roles').child($sala).hasChild(root.child('salas').child($sala).child('cupos').child('3').val()) && root.child('roles').child($sala).hasChild(root.child('salas').child($sala).child('cupos').child('4').val())) || (data.val() === 'jugando' && (newData.val() === 'reunion' || newData.val() === 'terminada')) || (data.val() === 'reunion' && (newData.val() === 'jugando' || newData.val() === 'terminada')) || (data.val() === 'terminada' && newData.val() === 'espera'))",
+          ".validate": "newData.isString() && (newData.val() === 'espera' || newData.val() === 'jugando' || newData.val() === 'reunion' || newData.val() === 'terminada')"
+        },
+
+        "cupos": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'espera' && !newData.exists()",
+          "$n": {
+            ".write": "auth != null && $n.matches(/^[1-4]$/) && root.child('salas').child($sala).child('estado').val() === 'espera' && ((!data.exists() && newData.val() === auth.uid && root.child('salas').child($sala).child('cupos').child('1').val() !== auth.uid && root.child('salas').child($sala).child('cupos').child('2').val() !== auth.uid && root.child('salas').child($sala).child('cupos').child('3').val() !== auth.uid && root.child('salas').child($sala).child('cupos').child('4').val() !== auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+            ".validate": "newData.isString()"
+          }
+        },
+
+        "jugadores": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || root.child('salas').child($sala).child('estado').val() === 'espera')",
+            ".validate": "newData.hasChildren(['nombre', 'color', 'x', 'y', 'conectado', 'cupo'])",
+            "nombre": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16" },
+            "color": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+            "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 800" },
+            "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 520" },
+            "conectado": { ".validate": "newData.isBoolean()" },
+            "cupo": { ".validate": "newData.isString() && newData.val().matches(/^[1-4]$/) && root.child('salas').child($sala).child('cupos').child(newData.val()).val() === auth.uid" },
+            "$otro": { ".validate": false }
+          }
+        },
+
+        "misiones": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'espera'",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'jugando' && root.child('roles').child($sala).child(auth.uid).val() === 'agente' && !root.child('salas').child($sala).child('expulsados').child(auth.uid).exists()",
+            ".validate": "$id.matches(/^[1-5]$/) && newData.isString()"
+          }
+        },
+
+        "expulsados": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'espera'",
+          "$uid": {
+            ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'reunion' && root.child('salas').child($sala).child('jugadores').child($uid).exists()",
+            ".validate": "newData.val() === true"
+          }
+        },
+
+        "reunionesUsadas": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid"
+        },
+
+        "solicitudReunion": {
+          ".write": "auth != null && ((root.child('salas').child($sala).child('anfitrion').val() === auth.uid && !newData.exists()) || (newData.val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'jugando' && root.child('salas').child($sala).child('jugadores').child(auth.uid).exists() && !root.child('salas').child($sala).child('expulsados').child(auth.uid).exists() && !root.child('salas').child($sala).child('reunionesUsadas').child(auth.uid).exists()))"
+        },
+
+        "reunion": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid"
+        },
+
+        "final": {
+          ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid"
+        }
+      }
+    },
+
+    "roles": {
+      "$sala": {
+        ".write": "auth != null && root.child('salas').child($sala).child('anfitrion').val() === auth.uid && root.child('salas').child($sala).child('estado').val() === 'espera'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('salas').child($sala).child('anfitrion').val() || root.child('salas').child($sala).child('estado').val() === 'terminada')",
+          ".validate": "(newData.val() === 'agente' || newData.val() === 'traidor') && root.child('salas').child($sala).child('jugadores').child($uid).exists()"
+        }
+      }
+    },
+
+    "votos": {
+      "$sala": {
+        ".read": "auth != null && auth.uid === root.child('salas').child($sala).child('anfitrion').val()",
+        ".write": "auth != null && auth.uid === root.child('salas').child($sala).child('anfitrion').val() && !newData.exists()",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('salas').child($sala).child('estado').val() === 'reunion' && root.child('salas').child($sala).child('jugadores').child(auth.uid).exists() && !root.child('salas').child($sala).child('expulsados').child(auth.uid).exists() && (newData.val() === 'saltar' || (newData.val() !== auth.uid && root.child('salas').child($sala).child('jugadores').child(newData.val()).exists() && !root.child('salas').child($sala).child('expulsados').child(newData.val()).exists()))",
+          ".validate": "newData.isString()"
+        }
+      }
+    }
+  }
+}
