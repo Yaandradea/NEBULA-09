@@ -1,6 +1,7 @@
 
-// ===== PRINCIPAL.JS (PASO 5.4: INICIO DE PARTIDA EN LA NUBE) =====
-// Con ?local=1 se puede seguir probando el juego en modo local.
+// ===== PRINCIPAL.JS =====
+// Paso 5.4: inicio de partida en la nube.
+// Con ?local=1 se puede probar el juego en modo local.
 
 const MAX_JUGADORES = 4;
 const MODO_LOCAL = new URLSearchParams(window.location.search).get("local") === "1";
@@ -18,7 +19,7 @@ let estadoSala = "espera";
 let cargandoRol = false;
 let partidaNubeProcesada = false;
 
-// ----- Referencias a los elementos de la página -----
+// Referencias a los elementos de la página
 const campoNombre = document.getElementById("campo-nombre");
 const campoCodigo = document.getElementById("campo-codigo");
 const errorRegistro = document.getElementById("error-registro");
@@ -78,6 +79,7 @@ function generarCodigo() {
 // ----- Dibujar la sala de espera -----
 function dibujarSala() {
   document.getElementById("codigo-sala").textContent = codigoSala;
+
   contador.textContent =
     "Jugadores: " + jugadores.length + " / " + MAX_JUGADORES;
 
@@ -266,6 +268,13 @@ function recibirDatosSala(datos, aviso) {
   codigoSala = datos.codigo;
   esAnfitrion = datos.anfitrionId === datos.miId;
   estadoSala = datos.estado || "espera";
+
+  // CORRECCIÓN:
+  // También actualizamos el estado interno del juego.
+  // Así misiones.js puede reconocer que la partida comenzó.
+  if (estadoSala === "jugando" && estadoPartida !== "jugando") {
+    cambiarEstado("jugando");
+  }
 
   jugadores = datos.jugadores.map(function (j) {
     return {
@@ -499,8 +508,6 @@ botonIniciar.addEventListener("click", async function () {
   try {
     await window.nube.iniciarPartida();
 
-    // Los jugadores recibirán el cambio de estado
-    // y consultarán su rol mediante recibirDatosSala().
     mensajeEspera.textContent =
       "Partida iniciada. Preparando los roles...";
   } catch (error) {
