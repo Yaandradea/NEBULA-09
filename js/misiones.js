@@ -1,3 +1,4 @@
+
 // ===== MISIONES.JS =====
 // Las 5 misiones: textos, validación de respuestas y ventana emergente.
 
@@ -6,7 +7,7 @@ function normalizarTexto(texto) {
   return texto
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")   // quita las tildes
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -26,6 +27,7 @@ const MISIONES = {
       return extraerNumeros(texto).join(",") === "32";
     }
   },
+
   2: {
     titulo: "Ordenar números",
     instrucciones: "Ordena estos códigos de menor a mayor. Escríbelos separados por comas.",
@@ -34,15 +36,19 @@ const MISIONES = {
       return extraerNumeros(texto).join(",") === "1,3,7,9";
     }
   },
+
   3: {
     titulo: "Archivo secreto",
     instrucciones: "Para abrir el archivo, resuelve el acertijo y escribe la respuesta en una palabra.",
     pregunta: "Tengo hojas, pero no soy un árbol. Tengo lomo, pero no soy un animal. Guardo historias sin hablar. ¿Qué soy?",
     validar: function (texto) {
       const respuesta = normalizarTexto(texto);
-      return respuesta === "libro" || respuesta === "un libro" || respuesta === "el libro";
+      return respuesta === "libro" ||
+             respuesta === "un libro" ||
+             respuesta === "el libro";
     }
   },
+
   4: {
     titulo: "Comunicaciones",
     instrucciones: "La antena recibe una secuencia de letras. Escribe la letra que sigue.",
@@ -51,6 +57,7 @@ const MISIONES = {
       return normalizarTexto(texto) === "i";
     }
   },
+
   5: {
     titulo: "Control de estación",
     instrucciones: "Calcula cuántos minutos tardan en terminar la revisión. Escribe solo el número.",
@@ -77,48 +84,107 @@ let misionActual = null;
 
 // ----- Progreso general -----
 function actualizarProgreso() {
+  if (
+    !textoProgreso ||
+    !barraRelleno ||
+    typeof contarMisionesCompletadas !== "function"
+  ) {
+    return;
+  }
+
   const hechas = contarMisionesCompletadas();
-  textoProgreso.textContent = "Misiones completadas: " + hechas + " / " + TOTAL_MISIONES;
-  barraRelleno.style.width = ((hechas / TOTAL_MISIONES) * 100) + "%";
+
+  textoProgreso.textContent =
+    "Misiones completadas: " + hechas + " / " + TOTAL_MISIONES;
+
+  barraRelleno.style.width =
+    ((hechas / TOTAL_MISIONES) * 100) + "%";
 }
 
 // ----- Mensajes dentro de la ventana -----
 function mostrarFeedback(texto, tipo) {
+  if (!feedbackMision) return;
+
   feedbackMision.textContent = texto;
   feedbackMision.className = "feedback-mision " + tipo;
 }
 
-// ----- Abrir y cerrar la ventana -----
+// ----- Abrir la ventana -----
 function abrirMision(id) {
   const mision = MISIONES[id];
 
   if (!mision) {
     return;
   }
+
+  // Comprobamos si Firebase ya inició la partida.
   if (estadoPartida !== "jugando") {
-    return;   // solo se puede jugar una misión durante la partida
+
+    if (
+      typeof estadoSala !== "undefined" &&
+      estadoSala === "jugando" &&
+      estadoPartida === "espera"
+    ) {
+      cambiarEstado("jugando");
+    } else {
+      return;
+    }
   }
+
+  // Comprobamos que los elementos de la ventana existan.
+  if (
+    !ventanaMision ||
+    !tituloMision ||
+    !instruccionesMision ||
+    !preguntaMision ||
+    !campoRespuesta ||
+    !botonEnviar
+  ) {
+    console.error("No se encontraron los elementos de la ventana de misiones.");
+    return;
+  }
+
   if (misionEstaCompletada(id)) {
     return;
   }
 
   misionActual = id;
-  tituloMision.textContent = "MISIÓN " + id + ": " + mision.titulo.toUpperCase();
+
+  tituloMision.textContent =
+    "MISIÓN " + id + ": " + mision.titulo.toUpperCase();
+
   instruccionesMision.textContent = mision.instrucciones;
   preguntaMision.textContent = mision.pregunta;
+
   campoRespuesta.value = "";
   campoRespuesta.disabled = false;
   botonEnviar.disabled = false;
+
   mostrarFeedback("", "");
 
   ventanaMision.classList.add("abierta");
+
   bloquearMovimiento(true);
+
   campoRespuesta.focus();
 }
 
+// ----- Cerrar la ventana -----
 function cerrarMision() {
   misionActual = null;
-  ventanaMision.classList.remove("abierta");
+
+  if (ventanaMision) {
+    ventanaMision.classList.remove("abierta");
+  }
+
+  if (campoRespuesta) {
+    campoRespuesta.disabled = false;
+  }
+
+  if (botonEnviar) {
+    botonEnviar.disabled = false;
+  }
+
   bloquearMovimiento(false);
 }
 
@@ -144,41 +210,57 @@ function enviarRespuesta() {
   }
 
   if (!MISIONES[id].validar(texto)) {
-    mostrarFeedback("Respuesta incorrecta. Revisa el patrón e inténtalo de nuevo.", "error");
+    mostrarFeedback(
+      "Respuesta incorrecta. Revisa el patrón e inténtalo de nuevo.",
+      "error"
+    );
+
     campoRespuesta.select();
     return;
   }
 
-  // Respuesta correcta: bloqueamos el envío para evitar acciones duplicadas
+  // Evitamos que se envíe la misma respuesta varias veces.
   campoRespuesta.disabled = true;
   botonEnviar.disabled = true;
 
   if (miRol === "traidor") {
-    // El traidor ve "correcto" pero la misión no cuenta para el equipo
-    mostrarFeedback("¡Respuesta correcta! (Como traidor, esta misión no cuenta para el equipo.)", "ok");
+    mostrarFeedback(
+      "¡Respuesta correcta! (Como traidor, esta misión no cuenta para el equipo.)",
+      "ok"
+    );
     return;
   }
 
+  // Registramos la misión completada por el agente.
   registrarMision(id, miId);
+
   actualizarProgreso();
+
   mostrarFeedback("¡Respuesta correcta! Misión completada.", "ok");
 
-  // Si ya están las 5, esperamos un momento para que se vea el acierto y comprobamos la victoria
+  // Comprobamos si se completaron todas las misiones.
   if (contarMisionesCompletadas() === TOTAL_MISIONES) {
     setTimeout(verificarVictoria, 1200);
   }
 }
 
 // ----- Botones y teclado -----
-botonEnviar.addEventListener("click", enviarRespuesta);
-botonCerrarMision.addEventListener("click", cerrarMision);
+if (botonEnviar) {
+  botonEnviar.addEventListener("click", enviarRespuesta);
+}
 
-campoRespuesta.addEventListener("keydown", function (evento) {
-  if (evento.key === "Enter") {
-    evento.preventDefault();
-    enviarRespuesta();
-  }
-});
+if (botonCerrarMision) {
+  botonCerrarMision.addEventListener("click", cerrarMision);
+}
+
+if (campoRespuesta) {
+  campoRespuesta.addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      enviarRespuesta();
+    }
+  });
+}
 
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape" && misionActual !== null) {
